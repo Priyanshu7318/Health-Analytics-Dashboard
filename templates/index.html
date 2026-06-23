@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health Analytics Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <h1>🏥 Health Analytics Dashboard</h1>
+            <p class="subtitle">Data-driven insights for better health</p>
+        </header>
+
+        <div class="main-wrapper">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div class="filters-container">
+                    <form method="GET" action="/">
+                        <div class="filter-group">
+                            <label>Gender</label>
+                            <select name="gender">
+                                <option value="">All</option>
+                                {% for gender in genders %}
+                                <option value="{{ gender }}" {% if filters.gender == gender %}selected{% endif %}>{{ gender }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div class="filter-group">
+                            <label>Age Range</label>
+                            <div class="range-display">
+                                <div>
+                                    <span class="range-label">Selected Min</span>
+                                    <span class="range-value" id="age-min-value">{{ filters.age_min or 18 }}</span>
+                                </div>
+                                <div>
+                                    <span class="range-label">Selected Max</span>
+                                    <span class="range-value" id="age-max-value">{{ filters.age_max or 80 }}</span>
+                                </div>
+                            </div>
+                            <div class="slider-inputs">
+                                <div class="slider-control">
+                                    <input type="range" name="age_min" id="age-min-slider" min="18" max="80" step="1" value="{{ filters.age_min or 18 }}">
+                                </div>
+                                <div class="slider-control">
+                                    <input type="range" name="age_max" id="age-max-slider" min="18" max="80" step="1" value="{{ filters.age_max or 80 }}">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="filter-group">
+                            <label>Health Category</label>
+                            <select name="health_category">
+                                <option value="">All</option>
+                                {% for cat in health_categories %}
+                                <option value="{{ cat }}" {% if filters.health_category == cat %}selected{% endif %}>{{ cat }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div class="filter-group">
+                            <label>Disease Risk</label>
+                            <select name="disease_risk">
+                                <option value="">All</option>
+                                {% for risk in disease_risks %}
+                                <option value="{{ risk }}" {% if filters.disease_risk == risk %}selected{% endif %}>{{ risk }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div class="filter-group">
+                            <label>Smoking Status</label>
+                            <select name="smoking_status">
+                                <option value="">All</option>
+                                {% for status in smoking_statuses %}
+                                <option value="{{ status }}" {% if filters.smoking_status == status %}selected{% endif %}>{{ status }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div class="filter-group">
+                            <label>Stress Level Range</label>
+                            <div class="range-display">
+                                <div>
+                                    <span class="range-label">Selected Min</span>
+                                    <span class="range-value" id="stress-min-value">{{ filters.stress_min or 1 }}</span>
+                                </div>
+                                <div>
+                                    <span class="range-label">Selected Max</span>
+                                    <span class="range-value" id="stress-max-value">{{ filters.stress_max or 10 }}</span>
+                                </div>
+                            </div>
+                            <div class="slider-inputs">
+                                <div class="slider-control">
+                                    <input type="range" name="stress_min" id="stress-min-slider" min="1" max="10" step="1" value="{{ filters.stress_min or 1 }}">
+                                </div>
+                                <div class="slider-control">
+                                    <input type="range" name="stress_max" id="stress-max-slider" min="1" max="10" step="1" value="{{ filters.stress_max or 10 }}">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="filter-group">
+                            <label>BMI Range</label>
+                            <div class="range-display">
+                                <div>
+                                    <span class="range-label">Selected Min</span>
+                                    <span class="range-value" id="bmi-min-value">{{ filters.bmi_min or 10.2 }}</span>
+                                </div>
+                                <div>
+                                    <span class="range-label">Selected Max</span>
+                                    <span class="range-value" id="bmi-max-value">{{ filters.bmi_max or 61.7 }}</span>
+                                </div>
+                            </div>
+                            <div class="slider-inputs">
+                                <div class="slider-control">
+                                    <input type="range" name="bmi_min" id="bmi-min-slider" min="10.2" max="61.7" step="0.1" value="{{ filters.bmi_min or 10.2 }}">
+                                </div>
+                                <div class="slider-control">
+                                    <input type="range" name="bmi_max" id="bmi-max-slider" min="10.2" max="61.7" step="0.1" value="{{ filters.bmi_max or 61.7 }}">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn-filter">Apply Filters</button>
+                        <a href="/" class="btn-reset">Reset</a>
+                    </form>
+                </div>
+            </aside>
+
+            <!-- Main Content -->
+            <main class="main-content">
+                <div class="data-overview-container">
+                    <div class="data-overview-section">
+                        <!-- Dashboard Title -->
+                        <div class="section-header">
+                            <h2>Dashboard Overview</h2>
+                        </div>
+
+                        <!-- KPI Cards -->
+                        <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-icon">👥</div>
+                        <div class="kpi-value">{{ kpis.total_patients }}</div>
+                        <div class="kpi-label">Total Patients</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon">⚖️</div>
+                        <div class="kpi-value">{{ kpis.avg_bmi }}</div>
+                        <div class="kpi-label">Average BMI</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon">❤️</div>
+                        <div class="kpi-value">{{ kpis.avg_health_score }}</div>
+                        <div class="kpi-label">Average Health Score</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon">😴</div>
+                        <div class="kpi-value">{{ kpis.avg_sleep_duration }}h</div>
+                        <div class="kpi-label">Average Sleep</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon">🚶</div>
+                        <div class="kpi-value">{{ kpis.avg_daily_steps }}</div>
+                        <div class="kpi-label">Average Daily Steps</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon">💧</div>
+                        <div class="kpi-value">{{ kpis.avg_water_intake }}L</div>
+                        <div class="kpi-label">Average Water Intake</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon">💪</div>
+                        <div class="kpi-value">{{ kpis.avg_fitness_level }}</div>
+                        <div class="kpi-label">Average Fitness Level</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon">😰</div>
+                        <div class="kpi-value">{{ kpis.avg_stress_level }}</div>
+                        <div class="kpi-label">Average Stress Level</div>
+                    </div>
+                </div>
+                    </div>
+                </div>
+
+                <!-- Graph Section -->
+                <div class="section-header">
+                    <h2>Data Visualizations</h2>
+                </div>
+                <div class="graph-grid">
+                    <div class="graph-card">
+                        <img src="{{ url_for('static', filename='images/gender_distribution.png') }}" alt="Gender Distribution">
+                    </div>
+                    <div class="graph-card">
+                        <img src="{{ url_for('static', filename='images/bmi_distribution.png') }}" alt="BMI Distribution">
+                    </div>
+                    <div class="graph-card">
+                        <img src="{{ url_for('static', filename='images/health_score_vs_bmi.png') }}" alt="Health Score vs BMI">
+                    </div>
+                    <div class="graph-card">
+                        <img src="{{ url_for('static', filename='images/sleep_vs_health.png') }}" alt="Sleep vs Health">
+                    </div>
+                    <div class="graph-card">
+                        <img src="{{ url_for('static', filename='images/steps_vs_bmi.png') }}" alt="Steps vs BMI">
+                    </div>
+                    <div class="graph-card">
+                        <img src="{{ url_for('static', filename='images/exercise_vs_fitness.png') }}" alt="Exercise vs Fitness">
+                    </div>
+                    <div class="graph-card">
+                        <img src="{{ url_for('static', filename='images/stress_distribution.png') }}" alt="Stress Distribution">
+                    </div>
+                    <div class="graph-card">
+                        <img src="{{ url_for('static', filename='images/water_intake_distribution.png') }}" alt="Water Intake Distribution">
+                    </div>
+                    <div class="graph-card">
+                        <img src="{{ url_for('static', filename='images/correlation_heatmap.png') }}" alt="Correlation Heatmap">
+                    </div>
+                    <div class="graph-card">
+                        <img src="{{ url_for('static', filename='images/bmi_boxplot.png') }}" alt="BMI Boxplot">
+                    </div>
+                    <div class="graph-card">
+                        <img src="{{ url_for('static', filename='images/calories_distribution.png') }}" alt="Calories Distribution">
+                    </div>
+                    <div class="graph-card">
+                        <img src="{{ url_for('static', filename='images/disease_risk_distribution.png') }}" alt="Disease Risk Distribution">
+                    </div>
+                </div>
+
+                <!-- Dataset Summary -->
+                <div class="section-header">
+                    <h2>Dataset Summary Statistics</h2>
+                </div>
+                <div class="summary-card">
+                    <h3>Key Statistics</h3>
+                    <table class="summary-table">
+                        <thead>
+                            <tr>
+                                <th>Metric</th>
+                                <th>Age</th>
+                                <th>BMI</th>
+                                <th>Health Score</th>
+                                <th>Sleep (h)</th>
+                                <th>Daily Steps</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Mean</td>
+                                <td>{{ summary_stats.mean.Age | round(1) }}</td>
+                                <td>{{ summary_stats.mean.BMI | round(1) }}</td>
+                                <td>{{ summary_stats.mean.Health_Score | round(1) }}</td>
+                                <td>{{ summary_stats.mean.Sleep_Duration | round(1) }}</td>
+                                <td>{{ summary_stats.mean.Daily_Steps | round }}</td>
+                            </tr>
+                            <tr>
+                                <td>Median</td>
+                                <td>{{ summary_stats.median.Age | round(1) }}</td>
+                                <td>{{ summary_stats.median.BMI | round(1) }}</td>
+                                <td>{{ summary_stats.median.Health_Score | round(1) }}</td>
+                                <td>{{ summary_stats.median.Sleep_Duration | round(1) }}</td>
+                                <td>{{ summary_stats.median.Daily_Steps | round }}</td>
+                            </tr>
+                            <tr>
+                                <td>Minimum</td>
+                                <td>{{ summary_stats.min.Age | round(1) }}</td>
+                                <td>{{ summary_stats.min.BMI | round(1) }}</td>
+                                <td>{{ summary_stats.min.Health_Score | round(1) }}</td>
+                                <td>{{ summary_stats.min.Sleep_Duration | round(1) }}</td>
+                                <td>{{ summary_stats.min.Daily_Steps | round }}</td>
+                            </tr>
+                            <tr>
+                                <td>Maximum</td>
+                                <td>{{ summary_stats.max.Age | round(1) }}</td>
+                                <td>{{ summary_stats.max.BMI | round(1) }}</td>
+                                <td>{{ summary_stats.max.Health_Score | round(1) }}</td>
+                                <td>{{ summary_stats.max.Sleep_Duration | round(1) }}</td>
+                                <td>{{ summary_stats.max.Daily_Steps | round }}</td>
+                            </tr>
+                            <tr>
+                                <td>Std Deviation</td>
+                                <td>{{ summary_stats.std.Age | round(1) }}</td>
+                                <td>{{ summary_stats.std.BMI | round(1) }}</td>
+                                <td>{{ summary_stats.std.Health_Score | round(1) }}</td>
+                                <td>{{ summary_stats.std.Sleep_Duration | round(1) }}</td>
+                                <td>{{ summary_stats.std.Daily_Steps | round }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Top 20 Records Table -->
+                <div class="section-header">
+                    <h2>Top 20 Patient Records</h2>
+                </div>
+                <div class="table-container">
+                    <table class="records-table">
+                        <thead>
+                            <tr>
+                                <th>Patient ID</th>
+                                <th>Age</th>
+                                <th>Gender</th>
+                                <th>BMI</th>
+                                <th>Health Score</th>
+                                <th>Disease Risk</th>
+                                <th>Health Category</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for record in top_records %}
+                            <tr>
+                                <td>{{ record.Patient_ID }}</td>
+                                <td>{{ record.Age }}</td>
+                                <td>{{ record.Gender }}</td>
+                                <td>{{ record.BMI }}</td>
+                                <td>{{ record.Health_Score }}</td>
+                                <td>{{ record.Disease_Risk }}</td>
+                                <td>{{ record.Health_Category }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </main>
+        </div>
+
+        <!-- Footer -->
+        <footer>
+            <p>Health Analytics Dashboard - Patient Data Analytics Project</p>
+        </footer>
+    </div>
+    <script>
+        function updateRangeDisplay(minInputId, maxInputId, minLabelId, maxLabelId, formatter) {
+            const minInput = document.getElementById(minInputId);
+            const maxInput = document.getElementById(maxInputId);
+            const minLabel = document.getElementById(minLabelId);
+            const maxLabel = document.getElementById(maxLabelId);
+            if (!minInput || !maxInput || !minLabel || !maxLabel) return;
+
+            const updateValues = () => {
+                minLabel.textContent = formatter(minInput.value);
+                maxLabel.textContent = formatter(maxInput.value);
+            };
+
+            minInput.addEventListener('input', updateValues);
+            maxInput.addEventListener('input', updateValues);
+            updateValues();
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            updateRangeDisplay('age-min-slider', 'age-max-slider', 'age-min-value', 'age-max-value', value => value);
+            updateRangeDisplay('stress-min-slider', 'stress-max-slider', 'stress-min-value', 'stress-max-value', value => value);
+            updateRangeDisplay('bmi-min-slider', 'bmi-max-slider', 'bmi-min-value', 'bmi-max-value', value => parseFloat(value).toFixed(1));
+        });
+    </script>
+</body>
+</html>
